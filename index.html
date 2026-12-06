@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ANGER. — Understanding the Fire</title>
+<style>
+:root{
+  --bg:#070606; --ink:#f2efea; --soft:#cfc9c3; --muted:#9a938d; --line:#2a2526;
+  --red:#c1121f; --red-hi:#ff3b3b; --red-deep:#4a0a0e;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,Tinos,"Times New Roman",serif;
+  --sans:"Helvetica Neue",Helvetica,Arial,Arimo,Roboto,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,Cousine,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus{outline:none}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+em{font-style:italic;color:var(--red-hi)}
+
+/* ---------- 1600x900 stage, scaled to fit any embed size ---------- */
+#stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform:translate(-50%,-50%) scale(.5);transform-origin:center;background:var(--bg);overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 40%,#100c0c 0%,#070606 60%,#030202 100%)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:50;opacity:.07;mix-blend-mode:screen;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vignette{position:absolute;inset:0;pointer-events:none;z-index:40;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.75) 100%)}
+
+/* ---------- chrome ---------- */
+.topbar{position:absolute;top:40px;left:120px;right:120px;display:flex;justify-content:space-between;align-items:flex-start;z-index:30;pointer-events:none}
+.mark{font:800 22px/1 var(--sans);letter-spacing:.18em}
+.mark span{color:var(--red-hi)}
+.mark small{display:block;margin-top:10px;font:500 15px/1 var(--mono);letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+.counter{text-align:right;font-family:var(--mono)}
+.counter .num{font-size:34px;letter-spacing:.08em;color:var(--ink)}
+.counter .num b{font-weight:400;color:var(--red-hi)}
+.counter .num i{font-style:normal;color:var(--muted)}
+.counter .name{margin-top:8px;font-size:15px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted)}
+.counter .lead{margin-top:6px;font-size:15px;letter-spacing:.16em;color:var(--soft)}
+.counter .lead::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red-hi);margin-right:10px;vertical-align:1px}
+
+.controls{position:absolute;left:120px;right:120px;bottom:34px;height:72px;display:flex;align-items:center;justify-content:space-between;z-index:46}
+.navbtn{height:72px;min-width:200px;padding:0 34px;display:flex;align-items:center;justify-content:center;gap:16px;font:700 22px/1 var(--sans);letter-spacing:.22em;border:1px solid #4a4243;color:var(--ink);transition:background .25s,border-color .25s,color .25s}
+.navbtn:hover{border-color:var(--ink)}
+.navbtn.next{background:var(--red);border-color:var(--red)}
+.navbtn.next:hover{background:#e01b2a;border-color:#e01b2a}
+.navbtn:disabled{opacity:.3;cursor:default}
+.navbtn svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.2}
+.progress{display:flex;gap:6px}
+.progress button{width:46px;height:44px;display:flex;align-items:center}
+.progress button::before{content:"";display:block;width:100%;height:4px;background:#3a3334;transition:background .3s,height .3s}
+.progress button:hover::before{background:#7a7071}
+.progress button.seen::before{background:#6e2328}
+.progress button.on::before{background:var(--red-hi);height:6px}
+.right-ctrls{display:flex;gap:14px;align-items:center}
+.smallbtn{height:72px;padding:0 22px;font:600 16px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--soft);border:1px solid #2f2a2b}
+.smallbtn:hover,.smallbtn[aria-pressed="true"]{color:var(--ink);border-color:#6a6162}
+
+/* ---------- slides ---------- */
+.slide{position:absolute;inset:0;padding:128px 120px 132px;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:scale(1.015);
+  transition:opacity .7s ease,transform 1s cubic-bezier(.2,.7,.2,1),visibility 0s linear .7s}
+.slide.active{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
+.eyebrow{font:600 19px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--red-hi);margin-bottom:20px}
+.eyebrow::before{content:"";display:inline-block;width:46px;height:2px;background:var(--red-hi);margin-right:18px;vertical-align:5px}
+h2{font:400 70px/1.02 var(--serif);letter-spacing:-.02em;color:var(--ink)}
+.lede{font:400 30px/1.42 var(--sans);color:var(--soft);max-width:1000px}
+.label{font:600 17px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.rise{opacity:0}
+.active .rise{animation:rise .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * 130ms + 350ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.wipe{position:absolute;left:0;top:50%;height:1px;width:100%;background:linear-gradient(90deg,transparent,var(--red-hi),transparent);z-index:35;opacity:0;pointer-events:none}
+.wipe.go{animation:wipe .8s ease-out}
+@keyframes wipe{0%{opacity:0;transform:scaleX(0)}30%{opacity:1}100%{opacity:0;transform:scaleX(1.2)}}
+
+/* 01 opening */
+.s-open{align-items:center;justify-content:center;text-align:center;padding-top:110px}
+.pulse{position:absolute;left:50%;top:46%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
+  background:radial-gradient(circle,rgba(193,18,31,.55) 0%,rgba(120,10,18,.22) 30%,transparent 62%);opacity:0}
+.active .pulse{animation:beat 1.5s ease-out infinite}
+@keyframes beat{0%{transform:scale(.82);opacity:.12}10%{transform:scale(1);opacity:.75}20%{transform:scale(.9);opacity:.3}30%{transform:scale(1.06);opacity:.8}55%{transform:scale(.9);opacity:.18}100%{transform:scale(.82);opacity:.12}}
+.ecg{position:absolute;left:0;width:100%;height:200px;top:calc(46% - 100px);opacity:.55}
+.ecg path{fill:none;stroke:var(--red-hi);stroke-width:2.5;stroke-dasharray:2400;stroke-dashoffset:2400;filter:drop-shadow(0 0 6px rgba(255,59,59,.8))}
+.active .ecg path{animation:trace 3s linear infinite}
+@keyframes trace{0%{stroke-dashoffset:2400}70%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.anger{position:relative;font:800 300px/0.9 var(--sans);letter-spacing:.03em;color:var(--ink);opacity:0;text-shadow:0 0 60px rgba(193,18,31,.35)}
+.anger span{color:var(--red-hi)}
+.active .anger{animation:title 2.2s cubic-bezier(.16,.8,.2,1) 1.4s both}
+.active .anger span{animation:dot 1.5s ease-out 3.6s infinite}
+@keyframes title{0%{opacity:0;letter-spacing:.5em;filter:blur(24px)}60%{opacity:1}100%{opacity:1;letter-spacing:.03em;filter:blur(0)}}
+@keyframes dot{0%,100%{opacity:1}12%{opacity:.35}24%{opacity:1}36%{opacity:.5}}
+.s-open .sub{font:600 22px/1 var(--mono);letter-spacing:.5em;text-transform:uppercase;color:var(--muted);margin-top:30px;opacity:0}
+.active .sub{animation:rise 1s ease 3s both}
+.s-open .q{font:italic 400 44px/1.25 var(--serif);color:var(--ink);margin-top:56px;max-width:1100px;opacity:0}
+.active .q{animation:rise 1.2s ease 3.8s both}
+.s-open .by{font:500 17px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-top:36px;opacity:0}
+.active .by{animation:rise 1s ease 4.6s both}
+
+/* 02 understanding */
+.door-wrap{position:absolute;right:150px;top:150px;width:330px;height:640px}
+.door{position:absolute;inset:0 0 40px 0;background:linear-gradient(90deg,#0b0909,#151213 40%,#0e0c0c);border:12px solid #1b1718;box-shadow:inset 0 0 80px rgba(0,0,0,.8)}
+.door::before,.door::after{content:"";position:absolute;left:34px;right:34px;border:2px solid #201c1d;box-shadow:inset 0 0 30px rgba(0,0,0,.7)}
+.door::before{top:34px;height:220px}.door::after{top:290px;bottom:34px}
+.knob{position:absolute;right:30px;top:52%;width:16px;height:16px;border-radius:50%;background:#3a3132;box-shadow:0 0 8px rgba(255,59,59,.25);z-index:2}
+.leak{position:absolute;left:12px;right:12px;bottom:40px;height:4px;background:var(--red-hi);box-shadow:0 0 30px 8px rgba(255,40,40,.55)}
+.active .leak{animation:flick 4s infinite}
+.floor-glow{position:absolute;left:-80px;right:-80px;bottom:0;height:60px;background:radial-gradient(ellipse at 50% 0%,rgba(255,40,40,.35),transparent 70%)}
+@keyframes flick{0%,100%{opacity:1}46%{opacity:1}48%{opacity:.45}50%{opacity:1}72%{opacity:.8}}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:60px;max-width:1000px;margin-top:auto;border-top:1px solid var(--line);padding-top:34px}
+.split2 h3{font:700 30px/1.2 var(--sans);margin-bottom:12px}
+.split2 p{font:400 25px/1.45 var(--sans);color:var(--soft)}
+.split2 .resp h3{color:var(--red-hi)}
+
+/* 03 triggers */
+.lockers{position:absolute;right:0;top:0;bottom:0;width:50%;display:flex;opacity:.55;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%)}
+.locker{flex:1;border-left:4px solid #050404;background:linear-gradient(180deg,#151213,#0f0d0d 70%,#090808);position:relative}
+.locker::before{content:"";position:absolute;left:28%;right:28%;top:90px;height:60px;background:repeating-linear-gradient(180deg,#050404 0 4px,transparent 4px 11px)}
+.locker::after{content:"";position:absolute;right:18px;top:46%;width:8px;height:44px;background:#262122}
+.redlight{position:absolute;right:0;top:-200px;width:60%;height:700px;background:radial-gradient(ellipse at 70% 0%,rgba(193,18,31,.22),transparent 60%);pointer-events:none}
+.trig{display:grid;grid-template-columns:560px 1fr;gap:80px;flex:1;margin-top:26px;position:relative}
+.tlist button{display:flex;align-items:baseline;gap:22px;width:100%;text-align:left;padding:17px 0 17px 26px;border-top:1px solid var(--line);font:600 29px/1.2 var(--sans);color:var(--muted);position:relative;transition:color .25s}
+.tlist button:last-child{border-bottom:1px solid var(--line)}
+.tlist button span{font:500 18px/1 var(--mono);color:var(--red-hi)}
+.tlist button::before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:4px;background:var(--red-hi);transform:scaleY(0);transition:transform .3s}
+.tlist button:hover{color:var(--ink)}
+.tlist button[aria-pressed="true"]{color:var(--ink)}
+.tlist button[aria-pressed="true"]::before{transform:none}
+.tpanel{position:relative;padding:10px 0 0;animation:fadein .5s ease}
+.tpanel .big{position:absolute;right:0;top:-40px;font:800 200px/1 var(--sans);color:transparent;-webkit-text-stroke:1.5px rgba(255,59,59,.35)}
+.tpanel h3{font:400 46px/1.08 var(--serif);margin-bottom:22px;max-width:620px}
+.tpanel .ex{font:italic 400 27px/1.38 var(--serif);color:var(--soft);margin-bottom:22px;max-width:700px}
+.tpanel .why{font:400 26px/1.42 var(--sans);color:var(--ink);max-width:720px}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.footnote{font:400 23px/1.4 var(--sans);color:var(--muted);margin-top:18px}
+.footnote b{color:var(--ink);font-weight:600}
+
+/* 04 recognizing */
+.ceiling{position:absolute;top:0;left:50%;width:520px;height:6px;margin-left:-260px;background:#d9d4cc;box-shadow:0 0 50px 14px rgba(255,255,255,.12);opacity:.35}
+.active .ceiling{animation:flick 6s infinite}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:56px;margin-top:40px}
+.cols3 h3{font:700 22px/1 var(--mono);letter-spacing:.28em;text-transform:uppercase;color:var(--red-hi);padding-bottom:18px;border-bottom:2px solid var(--red);margin-bottom:18px}
+.cols3 li{list-style:none;font:400 28px/1.3 var(--sans);color:var(--ink);padding:9px 0}
+.cols3 li::before{content:"—";color:#6a6162;margin-right:14px}
+.scale{margin-top:auto}
+.scale .bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.scale .bar div{height:12px}
+.scale .names{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:12px;font:500 18px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.scale .catch{display:flex;align-items:center;gap:20px;margin-top:20px;font:400 25px/1.35 var(--sans);color:var(--soft)}
+.scale .catch b{color:var(--ink);font-weight:700;white-space:nowrap}
+
+/* 05 cycle */
+.cycle{display:grid;grid-template-columns:1fr 400px;gap:70px;flex:1;margin-top:30px}
+.track{position:relative;display:flex;justify-content:space-between;margin:10px 0 40px;padding:0 10px}
+.track::before{content:"";position:absolute;left:30px;right:30px;top:21px;height:2px;background:#2f2a2b}
+.track .fill{position:absolute;left:30px;top:21px;height:2px;background:var(--red-hi);box-shadow:0 0 12px var(--red-hi);transition:width .6s ease}
+.track button{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;font:600 16px/1 var(--mono);letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.track button i{width:44px;height:44px;border-radius:50%;border:2px solid #4a4243;background:var(--bg);display:block;transition:all .4s}
+.track button.done i{border-color:var(--red-hi);background:var(--red-deep)}
+.track button.cur{color:var(--ink)}
+.track button.cur i{border-color:var(--red-hi);background:var(--red-hi);box-shadow:0 0 22px rgba(255,59,59,.7)}
+.track button.brk.cur i{background:var(--ink);border-color:var(--ink);box-shadow:0 0 22px rgba(255,255,255,.6)}
+.story{min-height:250px;animation:fadein .5s ease}
+.story .step{font:600 18px/1 var(--mono);letter-spacing:.24em;color:var(--red-hi);text-transform:uppercase;margin-bottom:18px}
+.story p{font:400 36px/1.38 var(--serif);color:var(--ink);max-width:880px}
+.story.brk .step{color:var(--ink)}
+.story ul{margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 40px;max-width:880px}
+.story li{list-style:none;font:400 25px/1.35 var(--sans);color:var(--soft)}
+.story li::before{content:"→ ";color:var(--ink)}
+.stepnav{display:flex;gap:14px;margin-top:auto}
+.stepnav button{height:58px;padding:0 26px;border:1px solid #4a4243;font:600 17px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.stepnav button:hover{border-color:var(--ink)}
+.stepnav button:disabled{opacity:.3;cursor:default}
+.aside{border-left:2px solid var(--red);padding-left:34px;display:flex;flex-direction:column;gap:34px;align-self:start}
+.aside p{font:400 25px/1.4 var(--sans);color:var(--soft)}
+.aside p b{display:block;font:400 34px/1.15 var(--serif);color:var(--ink);margin-bottom:10px}
+
+/* 06 healthy vs unhealthy */
+.halflight{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,rgba(120,10,18,.18),transparent);pointer-events:none}
+.cmp{margin-top:24px;width:100%;border-collapse:collapse}
+.cmp th{font:700 18px/1 var(--mono);letter-spacing:.26em;text-transform:uppercase;text-align:left;padding:0 24px 16px 0;border-bottom:2px solid var(--line)}
+.cmp th.r{color:var(--red-hi)}.cmp th.g{color:var(--ink)}.cmp th.w{color:var(--muted)}
+.cmp td{padding:11px 24px 11px 0;border-bottom:1px solid var(--line);vertical-align:top;font:400 25px/1.28 var(--sans)}
+.cmp td.r{color:#e9a3a3;width:27%;text-decoration:line-through;text-decoration-color:rgba(255,59,59,.6);text-decoration-thickness:2px;width:27%}
+.cmp td.g{color:var(--ink);font-weight:600;width:40%}
+.cmp td.w{color:var(--muted);font-size:22px}
+.cmp tr{transition:background .2s}
+.cmp tbody tr:hover{background:rgba(255,255,255,.03)}
+
+/* 07 anger meter */
+.meter-top{display:flex;justify-content:space-between;align-items:flex-end}
+.sc-tag{font:600 18px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.sc-tag b{color:var(--red-hi);font-weight:600}
+.scenario{font:400 36px/1.35 var(--serif);color:var(--ink);max-width:1250px;margin-top:22px;animation:fadein .5s ease}
+.meter .ask{font:700 30px/1 var(--sans);margin:34px 0 22px}
+.meter .ask span{font:400 23px/1 var(--sans);color:var(--muted);margin-left:18px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:170px}
+.bars button{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;height:100%}
+.bars button i{display:block;width:100%;background:#2a2425;transition:background .2s,transform .2s;transform-origin:bottom}
+.bars button b{font:700 24px/1 var(--mono);color:var(--muted)}
+.bars button:hover i{transform:scaleY(1.06)}
+.bars button:hover b{color:var(--ink)}
+.bars.has button i{opacity:.35}
+.bars button.lit i{opacity:1}
+.meter .note{font:400 22px/1.4 var(--sans);color:var(--muted);margin-top:18px}
+.result{animation:fadein .6s ease}
+.rated{display:flex;align-items:center;gap:26px;margin:20px 0 22px;font:400 24px/1.3 var(--sans);color:var(--soft)}
+.rated .score{font:700 44px/1 var(--mono);color:var(--red-hi);white-space:nowrap}
+.rated .score small{font-size:24px;color:var(--muted)}
+.paths{display:grid;grid-template-columns:1fr 1fr;gap:50px}
+.path h3{font:700 18px/1 var(--mono);letter-spacing:.28em;text-transform:uppercase;margin-bottom:14px}
+.path.red h3{color:var(--red-hi)}.path.ctl h3{color:var(--ink)}
+.path ol{list-style:none;border-left:3px solid;padding-left:24px}
+.path.red ol{border-color:var(--red)}.path.ctl ol{border-color:var(--ink)}
+.path li{font:400 24px/1.32 var(--sans);color:var(--soft);padding:6px 0}
+.path.red li:last-child{color:#f0b0b0}.path.ctl li:last-child{color:var(--ink);font-weight:600}
+.take{margin-top:22px;padding:18px 26px;background:rgba(255,255,255,.04);border-left:3px solid var(--red-hi);font:italic 400 27px/1.35 var(--serif);color:var(--ink)}
+.take b{font:700 16px/1 var(--mono);font-style:normal;letter-spacing:.24em;color:var(--red-hi);margin-right:16px;text-transform:uppercase}
+.mbtns{display:flex;gap:14px;margin-left:auto}
+.mbtns button{height:54px;padding:0 24px;border:1px solid #4a4243;font:600 16px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.mbtns button:hover{border-color:var(--ink)}
+.mbtns button.go{background:var(--ink);color:#0a0808;border-color:var(--ink)}
+
+/* 08 strategies */
+.motto{font:400 30px/1.2 var(--serif);color:var(--muted);margin-top:10px}
+.motto span{color:var(--ink)}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:24px}
+.tabs button{text-align:left;padding:16px 0 0;border-top:3px solid #2f2a2b;transition:border-color .25s}
+.tabs button span{display:block;font:500 16px/1 var(--mono);color:var(--muted);letter-spacing:.14em}
+.tabs button strong{display:block;font:800 34px/1 var(--sans);letter-spacing:.04em;color:#7d7471;margin-top:10px;transition:color .25s}
+.tabs button:hover strong{color:var(--soft)}
+.tabs button[aria-pressed="true"]{border-color:var(--red-hi)}
+.tabs button[aria-pressed="true"] strong{color:var(--ink)}
+.sdetail{margin-top:26px;animation:fadein .5s ease}
+.sdetail h3{font:400 44px/1.05 var(--serif);margin-bottom:18px}
+.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:46px}
+.sgrid p{font:400 24px/1.38 var(--sans);color:var(--soft)}
+.sex{display:flex;align-items:center;gap:40px;margin-top:14px;min-height:100px}
+.sex q{flex:1;font:italic 400 29px/1.35 var(--serif);color:var(--ink);border-left:3px solid var(--red-hi);padding-left:26px;quotes:"\201C" "\201D"}
+.breath{width:100px;height:100px;position:relative;flex:none;margin-right:40px}
+.breath i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--red-hi);background:radial-gradient(circle,rgba(255,59,59,.25),transparent 70%);animation:breathe 10s ease-in-out infinite}
+.breath span{position:absolute;left:-60px;right:-60px;top:112px;text-align:center;font:600 15px/20px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink)}
+.breath .in{animation:lbl-in 10s infinite}.breath .out{animation:lbl-out 10s infinite}
+@keyframes breathe{0%{transform:scale(.55)}40%{transform:scale(1)}100%{transform:scale(.55)}}
+@keyframes lbl-in{0%,38%{opacity:1}42%,100%{opacity:0}}
+@keyframes lbl-out{0%,38%{opacity:0}42%,97%{opacity:1}100%{opacity:0}}
+
+/* 09 final */
+.s-end{align-items:center;text-align:center;justify-content:center;padding-top:120px}
+.s-end .pulse{top:40%}
+.active.s-end .pulse{animation-duration:2.6s}
+.s-end .ecg{top:calc(40% - 100px);opacity:.3}
+.s-end .pre{font:600 19px/1 var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--muted)}
+.s-end h2{position:relative;font:800 92px/1.02 var(--sans);letter-spacing:.01em;margin:30px 0 28px;text-transform:uppercase}
+.s-end h2 span{color:var(--red-hi)}
+.s-end .msg{position:relative;text-wrap:balance;font:400 27px/1.45 var(--sans);color:var(--soft);max-width:1080px}
+.credits{position:relative;margin-top:44px;padding-top:30px;border-top:1px solid var(--line);width:760px}
+.credits .ty{font:400 40px/1 var(--serif);font-style:italic;letter-spacing:.06em}
+.credits .grp{font:700 20px/1 var(--sans);letter-spacing:.3em;text-transform:uppercase;margin-top:20px;color:var(--ink)}
+.credits .who{font:500 17px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;margin-top:14px;color:var(--muted)}
+
+/* ---------- presenter notes ---------- */
+.notes{position:absolute;top:0;right:0;bottom:0;width:560px;z-index:45;background:rgba(12,10,10,.97);border-left:2px solid var(--red);padding:120px 50px 140px;transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.7,.2,1);visibility:hidden}
+.notes.open{transform:none;visibility:visible}
+.notes .label{color:var(--red-hi)}
+.notes h4{font:700 30px/1.2 var(--sans);margin:4px 0 20px}
+.notes li{font:400 22px/1.42 var(--sans);color:var(--soft);margin:0 0 14px 22px}
+.notes li b{color:var(--ink)}
+.notes .hint{position:absolute;bottom:130px;left:50px;right:50px;font:500 15px/1.5 var(--mono);color:var(--muted)}
+
+noscript div{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#070606;color:#f2efea;font:24px/1.4 Georgia,serif;text-align:center;padding:40px;z-index:99}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  .active .pulse{opacity:.35}
+}
+</style>
+</head>
+<body>
+<noscript><div>This presentation needs JavaScript to run.<br>Please open it in a modern browser such as Chrome, Edge, Safari or Firefox.</div></noscript>
+
+<main id="stage" aria-roledescription="presentation" aria-label="ANGER. Understanding the Fire">
+  <div class="topbar" aria-hidden="true">
+    <div class="mark">ANGER<span>.</span><small>Understanding the Fire</small></div>
+    <div class="counter"><div class="num"><b id="cur">01</b> <i>/ 09</i></div><div class="name" id="secname">Opening</div><div class="lead" id="lead">Aavon.JJ &amp; Bryan Stark</div></div>
+  </div>
+
+  <!-- 01 -->
+  <section class="slide s-open" data-name="Opening" data-lead="Aavon.JJ &amp; Bryan Stark" aria-label="Section 1 of 9: Opening">
+    <div class="pulse"></div>
+    <svg class="ecg" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100H520l18-6 14 6h40l16-74 22 150 18-110 14 34h120l12-8 12 8H1000l16-56 22 112 18-80 12 24H1600"/></svg>
+    <h1 class="anger">ANGER<span>.</span></h1>
+    <p class="sub">Understanding the Fire</p>
+    <p class="q">What happens when anger starts controlling our actions?</p>
+    <p class="by">Aavon.JJ &nbsp;·&nbsp; Bryan Stark</p>
+  </section>
+
+  <!-- 02 -->
+  <section class="slide" data-name="Understanding Anger" data-lead="Aavon.JJ" aria-label="Section 2 of 9: Understanding anger">
+    <div class="door-wrap" aria-hidden="true"><div class="door"></div><div class="knob"></div><div class="leak"></div><div class="floor-glow"></div></div>
+    <p class="eyebrow rise">Understanding anger</p>
+    <h2 class="rise" style="--d:1">Anger is a <em>signal</em>.</h2>
+    <p class="lede rise" style="--d:2;margin-top:30px">Anger is a strong feeling that shows up when something seems <b>unfair</b>, <b>threatening</b>, or <b>out of our control</b>. It's your brain and body saying: <i style="font-family:var(--serif)">“something is wrong here.”</i></p>
+    <div class="split2 rise" style="--d:4">
+      <div><h3>The feeling</h3><p>Normal. Everyone has it. It can even be useful — it shows us what we care about and when a line has been crossed.</p></div>
+      <div class="resp"><h3>The response</h3><p>This is where our power is. Anger itself isn't the problem. What we <b>do</b> with it is what matters.</p></div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section class="slide" data-name="Emotional Triggers" data-lead="Bryan Stark" aria-label="Section 3 of 9: Emotional triggers">
+    <div class="lockers" aria-hidden="true"><div class="locker"></div><div class="locker"></div><div class="locker"></div><div class="locker"></div><div class="locker"></div><div class="locker"></div><div class="locker"></div></div>
+    <div class="redlight" aria-hidden="true"></div>
+    <p class="eyebrow rise">Emotional triggers</p>
+    <h2 class="rise" style="--d:1">What sets it off?</h2>
+    <div class="trig">
+      <div class="tlist rise" style="--d:2" id="tlist" aria-label="Choose a trigger"></div>
+      <div id="tpanel" aria-live="polite"></div>
+    </div>
+    <p class="footnote rise" style="--d:4"><b>Under the surface:</b> anger is often a cover for hurt, fear, embarrassment, or sadness.</p>
+  </section>
+
+  <!-- 04 -->
+  <section class="slide" data-name="Recognizing Anger" data-lead="Aavon.JJ" aria-label="Section 4 of 9: Recognizing anger">
+    <div class="ceiling" aria-hidden="true"></div>
+    <p class="eyebrow rise">Recognizing anger</p>
+    <h2 class="rise" style="--d:1">Your body speaks <em>first</em>.</h2>
+    <div class="cols3">
+      <div class="rise" style="--d:2"><h3>Physical</h3><ul><li>Tense muscles, tight jaw</li><li>Faster heartbeat</li><li>Clenched fists</li><li>Feeling hot or flushed</li></ul></div>
+      <div class="rise" style="--d:3"><h3>Mental</h3><ul><li>Racing thoughts</li><li>Growing frustration</li><li>Can't concentrate</li><li>Assuming the worst</li></ul></div>
+      <div class="rise" style="--d:4"><h3>Behavioral</h3><ul><li>Yelling or snapping</li><li>Arguing, slamming things</li><li>Withdrawing, shutting down</li><li>Acting aggressively</li></ul></div>
+    </div>
+    <div class="scale rise" style="--d:6">
+      <div class="bar" aria-hidden="true"><div style="background:#3a3334"></div><div style="background:#6e2328"></div><div style="background:#9a1520"></div><div style="background:#c1121f"></div><div style="background:#ff3b3b"></div></div>
+      <div class="names"><span>Calm</span><span>Annoyed</span><span>Frustrated</span><span>Angry</span><span>Explosive</span></div>
+      <p class="catch"><b>Catch it early →</b> At “annoyed,” you can still pause and choose. At “explosive,” your body's alarm is louder than your thinking.</p>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="slide" data-name="The Cycle" data-lead="Bryan Stark" aria-label="Section 5 of 9: The cycle, home to school">
+    <p class="eyebrow rise">The cycle: home to school</p>
+    <h2 class="rise" style="--d:1">Pain doesn't disappear. <em>It moves.</em></h2>
+    <div class="cycle">
+      <div style="display:flex;flex-direction:column;--d:2" class="rise">
+        <div class="track" id="track"><div class="fill" id="fill"></div></div>
+        <div id="story" aria-live="polite"></div>
+        <div class="stepnav"><button id="sprev" aria-label="Previous step of the story">← Prev step</button><button id="snext" aria-label="Next step of the story">Next step →</button></div>
+      </div>
+      <div class="aside rise" style="--d:3">
+        <p><b>Pain can explain behavior.<br>It never excuses it.</b>Being hurt is never a reason to hurt someone else.</p>
+        <p><b>This isn't everyone's story.</b>Not everyone who bullies is mistreated at home — and most people who are hurt never hurt others.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section class="slide" data-name="Healthy vs Unhealthy" data-lead="Aavon.JJ" aria-label="Section 6 of 9: Healthy versus unhealthy coping">
+    <div class="halflight" aria-hidden="true"></div>
+    <p class="eyebrow rise">Healthy vs. unhealthy coping</p>
+    <h2 class="rise" style="--d:1">Same feeling. <em>Different choices.</em></h2>
+    <table class="cmp rise" style="--d:2">
+      <thead><tr><th class="r" scope="col">Unhealthy</th><th class="g" scope="col">Healthier instead</th><th class="w" scope="col">Why it's better</th></tr></thead>
+      <tbody>
+        <tr><td class="r">Yelling or snapping</td><td class="g">Saying “I need a minute.”</td><td class="w">Gives your thinking brain time to catch up.</td></tr>
+        <tr><td class="r">Insulting someone</td><td class="g">Naming it: “I'm really frustrated right now.”</td><td class="w">Explains how you feel without creating new hurt.</td></tr>
+        <tr><td class="r">Threatening</td><td class="g">Walking away safely</td><td class="w">Ends the danger before anyone gets hurt.</td></tr>
+        <tr><td class="r">Bullying / taking it out on others</td><td class="g">Talking to someone you trust</td><td class="w">Deals with the real problem — not an innocent target.</td></tr>
+        <tr><td class="r">Breaking things</td><td class="g">Running, push-ups, shooting hoops</td><td class="w">Burns off the energy with no damage or punishment.</td></tr>
+      </tbody>
+    </table>
+    <p class="footnote rise" style="--d:4"><b>Feeling angry isn't wrong.</b> Unhealthy reactions create new problems. Healthy ones work on the real one.</p>
+  </section>
+
+  <!-- 07 -->
+  <section class="slide" data-name="Anger Meter" data-lead="Bryan Stark (with Aavon.JJ)" aria-label="Section 7 of 9: Interactive anger meter">
+    <div class="meter-top">
+      <div><p class="eyebrow rise" style="margin-bottom:18px">Interactive · The Anger Meter</p><p class="sc-tag rise" style="--d:1" id="sctag"></p></div>
+    </div>
+    <p class="scenario" id="scenario" aria-live="polite"></p>
+    <div id="meterArea" style="flex:1;display:flex;flex-direction:column"></div>
+  </section>
+
+  <!-- 08 -->
+  <section class="slide" data-name="Coping Strategies" data-lead="Aavon.JJ (1–3) · Bryan Stark (4–6)" aria-label="Section 8 of 9: Healthy coping strategies">
+    <p class="eyebrow rise">Healthy coping strategies</p>
+    <h2 class="rise" style="--d:1">Six tools you can actually use.</h2>
+    <p class="motto rise" style="--d:2"><span>Pause.</span> Breathe. <span>Talk.</span> Write. <span>Move.</span> Know.</p>
+    <div class="tabs rise" style="--d:3" id="tabs" aria-label="Choose a strategy"></div>
+    <div id="sdetail" aria-live="polite"></div>
+  </section>
+
+  <!-- 09 -->
+  <section class="slide s-end" data-name="Final Takeaway" data-lead="Bryan Stark &amp; Aavon.JJ" aria-label="Section 9 of 9: Final takeaway">
+    <div class="pulse"></div>
+    <svg class="ecg" viewBox="0 0 1600 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100H360l14-30 18 60 14-40 10 10H760l14-30 18 60 14-40 10 10H1160l14-30 18 60 14-40 10 10H1600"/></svg>
+    <p class="pre rise">The one thing to remember</p>
+    <h2 class="rise" style="--d:2">You can be hurt<br><span>without hurting others.</span></h2>
+    <p class="msg rise" style="--d:4">What happens to us — at home, at school, anywhere — can affect us. But we can learn to notice our anger, pause, and choose a response that doesn't pass the pain on.</p>
+    <div class="credits rise" style="--d:7">
+      <p class="ty">Thank you for watching.</p>
+      <p class="grp">Bryan and Aavon's Presentation</p>
+      <p class="who">Presented by Aavon.JJ and Bryan Stark</p>
+    </div>
+  </section>
+
+  <aside class="notes" id="notes" aria-label="Presenter notes" aria-hidden="true">
+    <p class="label">Presenter notes · not for the audience</p>
+    <h4 id="nlead"></h4>
+    <ul id="nlist"></ul>
+    <p class="hint">N = notes &nbsp;·&nbsp; ← → = slides<br>Click the slide first so keys work.</p>
+  </aside>
+
+  <div class="wipe" id="wipe" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <nav class="controls" aria-label="Presentation controls">
+    <button class="navbtn" id="back" aria-label="Previous section"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>BACK</button>
+    <div class="progress" id="progress"></div>
+    <div class="right-ctrls">
+      <button class="smallbtn" id="notesBtn" aria-pressed="false" aria-label="Show presenter notes">Notes</button>
+      <button class="smallbtn" id="fsBtn" hidden aria-label="Toggle full screen">Full screen</button>
+      <button class="navbtn next" id="next" aria-label="Next section">NEXT<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </nav>
+  <p id="live" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)"></p>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var stage=$("stage"), slides=[].slice.call(document.querySelectorAll(".slide")), cur=0;
+
+/* ---- scale the 1600x900 stage to the embed/window ---- */
+function fit(){
+  var s=Math.min(window.innerWidth/1600, window.innerHeight/900);
+  stage.style.transform="translate(-50%,-50%) scale("+(s>0?s:.5)+")";
+}
+window.addEventListener("resize",fit); fit();
+
+/* ---- presenter notes ---- */
+var NOTES=[
+ ["Both — Aavon.JJ opens",["<b>Aavon:</b> let the heartbeat play ~4 seconds in silence.","<b>Aavon:</b> read the question slowly. Pause.","<b>Bryan:</b> “We're Bryan and Aavon, and today we're talking about anger — what it is, and what to do with it.”"]],
+ ["Aavon.JJ",["Read the definition in your own words.","Key line: anger is <b>normal</b> — the response is the part we control.","Ask: “Raise your hand if you've been angry this week.” (Everyone should.)"]],
+ ["Bryan Stark",["Click each of the 4 triggers and explain the “why.”","Example for #4: “If your cup is already full from home, one small thing at school spills it.”","End on the footnote: anger often covers hurt or embarrassment."]],
+ ["Aavon.JJ",["Go column by column: physical, mental, behavioral.","Point at the scale: the earlier you notice, the more choices you have.","Ask: “What's YOUR first warning sign?”"]],
+ ["Bryan Stark (Aavon reads step 5)",["Jordan is a made-up example. Click through steps 1–4.","<b>Aavon</b> reads step 5 — how the cycle breaks.","Read the right side out loud: pain explains, it doesn't excuse."]],
+ ["Aavon.JJ",["Read left to right on two or three rows, not every row.","Stress: we're not shaming anyone for feeling angry.","Bridge: “Let's test this with real situations.” Hand off to Bryan."]],
+ ["Bryan Stark runs it · Aavon.JJ polls the class",["Bryan reads the scenario. <b>Aavon</b> asks 2–3 classmates for a number.","Click the number most people chose — say there's no wrong answer.","<b>Bryan</b> reads the red path, <b>Aavon</b> reads the control path. Read the takeaway together.","Do 2 scenarios if short on time (3 is optional)."]],
+ ["Aavon.JJ: Pause, Breathe, Talk · Bryan Stark: Write, Move, Know",["Click each tool; read the title + the example. Skim the three columns.","On BREATHE: ask the class to follow the circle for one breath.","Remember the motto: Pause. Breathe. Talk. Write. Move. Know."]],
+ ["Bryan Stark, then Aavon.JJ",["<b>Bryan:</b> read the big line slowly — let it sit.","<b>Aavon:</b> read the paragraph, then “Thank you for watching.”","If anyone is dealing with this at home: the school counselor is there to help.","Ask for questions."]]
+];
+var notes=$("notes"), notesBtn=$("notesBtn");
+function renderNotes(){
+  $("nlead").textContent="Lead: "+NOTES[cur][0];
+  $("nlist").innerHTML=NOTES[cur][1].map(function(x){return "<li>"+x+"</li>"}).join("");
+}
+function toggleNotes(){
+  var open=!notes.classList.contains("open");
+  notes.classList.toggle("open",open);
+  notes.setAttribute("aria-hidden",String(!open));
+  notesBtn.setAttribute("aria-pressed",String(open));
+}
+notesBtn.addEventListener("click",toggleNotes);
+
+/* ---- navigation ---- */
+var prog=$("progress");
+slides.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.setAttribute("aria-label","Go to section "+(i+1)+": "+s.dataset.name);
+  b.addEventListener("click",function(){go(i)});
+  prog.appendChild(b);
+});
+var dots=[].slice.call(prog.children);
+function pad(n){return (n<10?"0":"")+n}
+function go(n){
+  if(n<0||n>=slides.length) return;
+  var changed=n!==cur;
+  slides[cur].classList.remove("active");
+  cur=n;
+  slides[cur].classList.add("active");
+  $("cur").textContent=pad(cur+1);
+  $("secname").textContent=slides[cur].dataset.name;
+  $("lead").textContent=slides[cur].dataset.lead;
+  dots.forEach(function(d,i){d.classList.toggle("on",i===cur);d.classList.toggle("seen",i<cur);if(i===cur)d.setAttribute("aria-current","step");else d.removeAttribute("aria-current")});
+  $("back").disabled=cur===0;
+  var last=cur===slides.length-1;
+  $("next").firstChild.nodeValue=last?"RESTART":"NEXT";
+  $("next").setAttribute("aria-label",last?"Restart from the beginning":"Next section");
+  $("live").textContent="Section "+(cur+1)+" of 9: "+slides[cur].dataset.name;
+  renderNotes();
+  if(changed){var w=$("wipe");w.classList.remove("go");void w.offsetWidth;w.classList.add("go");}
+}
+$("back").addEventListener("click",function(){go(cur-1)});
+$("next").addEventListener("click",function(){go(cur===slides.length-1?0:cur+1)});
+document.addEventListener("keydown",function(e){
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  var onBtn=e.target&&e.target.tagName==="BUTTON";
+  var k=e.key;
+  if(k==="ArrowRight"||k==="PageDown"||(k===" "&&!onBtn)){e.preventDefault();if(cur<slides.length-1)go(cur+1);}
+  else if(k==="ArrowLeft"||k==="PageUp"){e.preventDefault();go(cur-1);}
+  else if(k==="Home"){e.preventDefault();go(0);}
+  else if(k==="End"){e.preventDefault();go(slides.length-1);}
+  else if(k==="n"||k==="N"){toggleNotes();}
+  else if(k==="ArrowUp"||k==="ArrowDown"){e.preventDefault();}
+});
+/* simple swipe for touch screens */
+var tx=null;
+stage.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+stage.addEventListener("touchend",function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(dx)>70)go(cur+(dx<0?1:-1))},{passive:true});
+
+/* fullscreen only if the browser/embed allows it (Google Sites usually does not) */
+var fsBtn=$("fsBtn");
+if(document.fullscreenEnabled&&document.documentElement.requestFullscreen){
+  fsBtn.hidden=false;
+  fsBtn.addEventListener("click",function(){
+    if(document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(function(){fsBtn.hidden=true});
+  });
+}
+
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+/* ---- 03 triggers ---- */
+var TRIG=[
+ {t:"Being disrespected or embarrassed",ex:"A teacher reads your grade out loud. Someone mocks your answer and the class laughs.",why:"Embarrassment hits our need for respect. Anger often jumps in as a shield — it feels stronger than feeling small."},
+ {t:"Feeling ignored or misunderstood",ex:"You try to explain your side and nobody listens. Your friends make plans without you.",why:"Everyone needs to feel heard. When we're not, frustration builds — anger becomes a way of saying “I matter too.”"},
+ {t:"Bullying, teasing, or unfair treatment",ex:"Getting picked on again and again, rumors online, or getting punished for something someone else did.",why:"Unfairness and repeated hurt make us feel powerless. Anger is the brain's reaction to injustice — it pushes us to fight back."},
+ {t:"Stress, pressure, or conflict at home",ex:"Arguments at home, too many responsibilities, pressure about grades, not enough sleep.",why:"Stress fills up your emotional “cup.” When it's already full, one small thing at school can make it overflow."}
+];
+var tlist=$("tlist"), tpanel=$("tpanel");
+TRIG.forEach(function(x,i){
+  var b=document.createElement("button");
+  b.innerHTML="<span>0"+(i+1)+"</span>"+esc(x.t);
+  b.addEventListener("click",function(){showTrig(i)});
+  tlist.appendChild(b);
+});
+function showTrig(i){
+  [].forEach.call(tlist.children,function(b,j){b.setAttribute("aria-pressed",String(i===j))});
+  var x=TRIG[i];
+  tpanel.innerHTML='<div class="tpanel"><div class="big" aria-hidden="true">0'+(i+1)+'</div><h3>'+esc(x.t)+'</h3><p class="label">What it can look like</p><p class="ex">'+esc(x.ex)+'</p><p class="label">Why it triggers anger</p><p class="why">'+esc(x.why)+'</p></div>';
+}
+showTrig(0);
+
+/* ---- 05 cycle story ---- */
+var STORY=[
+ {k:"Home",p:"Meet Jordan — a made-up student. At home, Jordan gets put down constantly: called lazy, yelled at, compared to an older sibling. Nothing feels good enough."},
+ {k:"Powerless",p:"Jordan can't argue back at home. The hurt and anger have nowhere to go, so they get pushed down — day after day."},
+ {k:"School",p:"At school, a classmate bumps Jordan's desk by accident. Jordan explodes — mocking them, knocking their stuff off, getting friends to laugh at them."},
+ {k:"The spread",p:"Now the classmate goes home hurt and angry. The pain didn't go away. It just landed on someone new — and it can keep spreading."},
+ {k:"Interrupt",brk:1,p:"The cycle can stop with Jordan. It starts with noticing: “I'm not really mad at them.”",list:["Notice the real source","Talk to a counselor or trusted adult","Take responsibility","Repair the harm — apologize"]}
+];
+var track=$("track"), story=$("story"), step=0;
+STORY.forEach(function(s,i){
+  var b=document.createElement("button");
+  b.innerHTML="<i></i>"+esc(s.k);
+  if(s.brk) b.classList.add("brk");
+  b.setAttribute("aria-label","Story step "+(i+1)+": "+s.k);
+  b.addEventListener("click",function(){showStep(i)});
+  track.appendChild(b);
+});
+function showStep(i){
+  step=i;
+  var btns=track.querySelectorAll("button");
+  [].forEach.call(btns,function(b,j){b.classList.toggle("done",j<i);b.classList.toggle("cur",j===i)});
+  $("fill").style.width="calc((100% - 60px) * "+(i/(STORY.length-1))+")";
+  var s=STORY[i];
+  story.innerHTML='<div class="story'+(s.brk?' brk':'')+'"><p class="step">Step '+(i+1)+' · '+esc(s.k)+'</p><p>'+esc(s.p)+'</p>'+(s.list?'<ul>'+s.list.map(function(l){return "<li>"+esc(l)+"</li>"}).join("")+'</ul>':'')+'</div>';
+  $("sprev").disabled=i===0; $("snext").disabled=i===STORY.length-1;
+}
+$("sprev").addEventListener("click",function(){showStep(step-1)});
+$("snext").addEventListener("click",function(){showStep(step+1)});
+showStep(0);
+
+/* ---- 07 anger meter ---- */
+var SC=[
+ {w:"At home",s:"Your little brother breaks something and you get blamed. When you try to explain, your parent yells “Don't talk back!” and takes your phone for a week.",
+  red:["Yell back and slam your door.","The argument explodes. The punishment gets worse.","Next day you snap at a friend who did nothing wrong."],
+  ctl:["Notice it: jaw tight, face hot. “I'm at an 8.”","Say “Can I explain later, when we're calmer?” and go to your room.","Write it out. Talk later — or tell another trusted adult."],
+  take:"You can't always control how you're treated at home. You can control whether that anger follows you and lands on someone else."},
+ {w:"At school",s:"In the hallway, someone knocks your books out of your hands. Their friends laugh, and one of them is filming. It's the third time this week.",
+  red:["Shove them and start a fight.","You get suspended — and the video gets posted.","Now you look like the problem, and the bullying continues."],
+  ctl:["Notice it: fists clenched, heart pounding.","Pick up your things and walk away. Don't give them the reaction.","Report it to a teacher or counselor. Repeated bullying is for adults to stop."],
+  take:"Walking away isn't weakness. It keeps you safe and puts the problem where it belongs — with the people causing it."},
+ {w:"At school",s:"Your group-project partner did none of the work. In front of the class, they present your slides like they made them — and the teacher praises them.",
+  red:["Call them out loudly in front of everyone.","It turns into a shouting match. The class takes sides.","The teacher sees a conflict, not the unfairness."],
+  ctl:["Notice it: racing thoughts. “This is so unfair.”","Take slow breaths and wait until class ends.","Talk to the teacher privately and show your drafts."],
+  take:"Staying calm doesn't mean staying quiet. It means choosing when and how you stand up for yourself."}
+];
+var sc=0, area=$("meterArea");
+function word(n){return n<=3?"Irritated":n<=6?"Frustrated":n<=8?"Angry":"Boiling over"}
+function barColor(n){var t=(n-1)/9;return "rgb("+Math.round(70+185*t)+","+Math.round(58-18*t)+","+Math.round(58-18*t)+")"}
+function showScenario(i){
+  sc=i;
+  $("sctag").innerHTML="Scenario <b>"+(i+1)+"</b> of "+SC.length+" · "+esc(SC[i].w);
+  var el=$("scenario"); el.style.animation="none"; void el.offsetWidth; el.style.animation="";
+  el.textContent=SC[i].s;
+  var h='<div class="meter"><p class="ask">How angry would you feel? <span>1 = barely bothered · 10 = furious</span></p><div class="bars" id="bars" role="group" aria-label="Anger rating from 1 to 10">';
+  for(var n=1;n<=10;n++) h+='<button aria-label="Rate '+n+' out of 10" data-n="'+n+'"><i style="height:'+(18+n*12)+'px;background:'+barColor(n)+'"></i><b>'+n+'</b></button>';
+  h+='</div><p class="note">There&rsquo;s no right answer — the same situation can hit people very differently.</p></div>';
+  area.innerHTML=h;
+  [].forEach.call(area.querySelectorAll(".bars button"),function(b){
+    b.addEventListener("mouseenter",function(){light(+b.dataset.n)});
+    b.addEventListener("focus",function(){light(+b.dataset.n)});
+    b.addEventListener("mouseleave",function(){light(0)});
+    b.addEventListener("click",function(){rate(+b.dataset.n)});
+  });
+}
+function light(n){
+  var bars=$("bars"); if(!bars) return;
+  bars.classList.toggle("has",n>0);
+  [].forEach.call(bars.children,function(b){b.classList.toggle("lit",+b.dataset.n<=n)});
+}
+function rate(n){
+  var x=SC[sc], lastSc=sc===SC.length-1;
+  area.innerHTML='<div class="result"><div class="rated"><span class="score">'+n+'<small>/10</small></span><span><b style="color:var(--ink)">'+word(n)+'.</b> Someone else might pick a 3 or a 10 — both are real feelings. What matters is what happens next.</span>'+
+   '<div class="mbtns"><button id="again">Rate again</button><button class="go" id="nextsc">'+(lastSc?"Back to scenario 1":"Next scenario →")+'</button></div></div>'+
+   '<div class="paths"><div class="path red"><h3>Red path — react</h3><ol>'+x.red.map(function(l){return "<li>"+esc(l)+"</li>"}).join("")+'</ol></div>'+
+   '<div class="path ctl"><h3>Control path — respond</h3><ol>'+x.ctl.map(function(l){return "<li>"+esc(l)+"</li>"}).join("")+'</ol></div></div>'+
+   '<p class="take"><b>Takeaway</b>'+esc(x.take)+'</p></div>';
+  $("again").addEventListener("click",function(){showScenario(sc)});
+  $("nextsc").addEventListener("click",function(){showScenario(lastSc?0:sc+1)});
+  $("nextsc").focus({preventScroll:true});
+}
+showScenario(0);
+
+/* ---- 08 strategies ---- */
+var ST=[
+ {w:"Pause",t:"Take a break or walk away safely",what:"Step out of the situation for a few minutes — the hallway, your room, outside — somewhere safe.",when:"When you feel yourself heating up and the conversation is going nowhere.",how:"Distance stops things from escalating and gives your thinking brain time to come back.",ex:"I'm going to take five minutes. I'll come back and we can finish this."},
+ {w:"Breathe",t:"Deep breathing",what:"Slow breaths: in through your nose for 4 seconds, out through your mouth for 6.",when:"Anytime — in class, before a test, mid-argument. Nobody even has to notice.",how:"Long, slow breaths calm your heart rate and tell your body it isn't in danger.",ex:"Before you answer that rude text, take five slow breaths first.",breath:1},
+ {w:"Talk",t:"Talk to someone you trust",what:"Share what happened with a friend, family member, coach, teacher, or school counselor.",when:"When anger keeps coming back, or the problem is too big to fix alone.",how:"Saying it out loud makes it feel smaller, and others can help or offer a new view.",ex:"Can I talk to you after class? Something's been bothering me."},
+ {w:"Write",t:"Write down your feelings",what:"A journal, a notes app, or a letter you never send. Get the thoughts out of your head.",when:"When you're too upset to talk, or your thoughts won't stop at night.",how:"Writing slows racing thoughts and helps you see what's really underneath the anger.",ex:"Type the angry message in your notes app — not to the person. Read it again tomorrow."},
+ {w:"Move",t:"Get physical",what:"Running, walking, push-ups, shooting hoops, dancing — anything that gets you moving.",when:"When your body feels tense, wired, or ready to explode.",how:"Exercise burns off stress hormones like adrenaline and naturally lifts your mood.",ex:"After an argument at home, go for a fast walk around the block instead of slamming doors."},
+ {w:"Know",t:"Recognize your personal triggers",what:"Learn which situations, people, or times of day tend to set you off.",when:"Before tough moments — and after, when you look back at what happened.",how:"If you know what's coming, you can plan a response instead of just reacting.",ex:"I always get snappy when I'm hungry after practice — I'll eat before I talk to anyone."}
+];
+var tabs=$("tabs"), sdetail=$("sdetail");
+ST.forEach(function(x,i){
+  var b=document.createElement("button");
+  b.innerHTML="<span>0"+(i+1)+"</span><strong>"+esc(x.w.toUpperCase())+"</strong>";
+  b.setAttribute("aria-label","Strategy "+(i+1)+": "+x.t);
+  b.addEventListener("click",function(){showStrat(i)});
+  tabs.appendChild(b);
+});
+function showStrat(i){
+  [].forEach.call(tabs.children,function(b,j){b.setAttribute("aria-pressed",String(i===j))});
+  var x=ST[i];
+  sdetail.innerHTML='<div class="sdetail"><h3>'+esc(x.t)+'</h3><div class="sgrid"><div><p class="label">What it is</p><p>'+esc(x.what)+'</p></div><div><p class="label">When to use it</p><p>'+esc(x.when)+'</p></div><div><p class="label">How it helps</p><p>'+esc(x.how)+'</p></div></div>'+
+   '<div class="sex"><q>'+esc(x.ex)+'</q>'+(x.breath?'<div class="breath" aria-label="Breathing guide: breathe in for 4 seconds, out for 6"><i></i><span class="in">Breathe in</span><span class="out">Breathe out</span></div>':'')+'</div></div>';
+}
+showStrat(0);
+
+go(0);
+})();
+</script>
+</body>
+</html>
