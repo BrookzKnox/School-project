@@ -11,21 +11,31 @@ function fit(){
 window.addEventListener("resize",fit); fit();
 
 /* ---- presenter notes ---- */
+/* [lead, target seconds, cues] — targets add up to 7:00 */
 var NOTES=[
- ["Both — Aavon.JJ opens",["<b>Aavon:</b> let the heartbeat play ~4 seconds in silence.","<b>Aavon:</b> read the question slowly. Pause.","<b>Bryan:</b> “We're Bryan and Aavon, and today we're talking about anger — what it is, and what to do with it.”"]],
- ["Aavon.JJ",["Read the definition in your own words.","Key line: anger is <b>normal</b> — the response is the part we control.","Ask: “Raise your hand if you've been angry this week.” (Everyone should.)"]],
- ["Bryan Stark",["Click each of the 4 triggers and explain the “why.”","Example for #4: “If your cup is already full from home, one small thing at school spills it.”","End on the footnote: anger often covers hurt or embarrassment."]],
- ["Aavon.JJ",["Go column by column: physical, mental, behavioral.","Point at the scale: the earlier you notice, the more choices you have.","Ask: “What's YOUR first warning sign?”"]],
- ["Bryan Stark (Aavon reads step 5)",["Jordan is a made-up example. Click through steps 1–4.","<b>Aavon</b> reads step 5 — how the cycle breaks.","Read the right side out loud: pain explains, it doesn't excuse."]],
- ["Aavon.JJ",["Read left to right on two or three rows, not every row.","Stress: we're not shaming anyone for feeling angry.","Bridge: “Let's test this with real situations.” Hand off to Bryan."]],
- ["Bryan Stark runs it · Aavon.JJ polls the class",["Bryan reads the scenario. <b>Aavon</b> asks 2–3 classmates for a number.","Click the number most people chose — say there's no wrong answer.","<b>Bryan</b> reads the red path, <b>Aavon</b> reads the control path. Read the takeaway together.","Do 2 scenarios if short on time (3 is optional)."]],
- ["Aavon.JJ: Pause, Breathe, Talk · Bryan Stark: Write, Move, Know",["Click each tool; read the title + the example. Skim the three columns.","On BREATHE: ask the class to follow the circle for one breath.","Remember the motto: Pause. Breathe. Talk. Write. Move. Know."]],
- ["Bryan Stark, then Aavon.JJ",["<b>Bryan:</b> read the big line slowly — let it sit.","<b>Aavon:</b> read the paragraph, then “Thank you for watching.”","If anyone is dealing with this at home: the school counselor is there to help.","Ask for questions."]]
+ ["Both — Aavon.JJ opens",25,["<b>Aavon:</b> let the heartbeat play ~4 seconds in silence.","<b>Aavon:</b> read the question slowly. Pause 2 seconds.","<b>Bryan:</b> “We're Bryan and Aavon. In the next few minutes: what anger is, what sets it off, how to spot it, and what to do with it.”"]],
+ ["Aavon.JJ",45,["Read the definition in your own words.","Key line: anger is <b>normal</b> — the response is the part we control.","Brain strip: “The alarm fires in under a second. The thinking brain needs a few seconds. That's why counting to ten actually works.”","Ask: “Raise your hand if you've been angry this week.” (Everyone should.)"]],
+ ["Bryan Stark",55,["Click each of the 4 triggers. Read the example, then explain the “why” in your own words.","#3: “Bullying hurts more when it's repeated — it builds up.”","#4: “If your cup is already full from home, one small thing at school spills it.”","Footnote — ask: “What could be under someone's anger?” (hurt, embarrassment, fear)."]],
+ ["Aavon.JJ",45,["Go column by column: physical, mental, behavioral.","“Physical signs usually show up first — they're your early warning.”","Point at the scale: the earlier you notice, the more choices you have.","Ask: “What's YOUR first warning sign?” Take 1–2 answers."]],
+ ["Bryan Stark (Aavon reads step 5)",55,["Jordan is a made-up example. Click through steps 1–4 slowly.","Pause after “The spread”: “Now two people are hurting instead of one.”","<b>Aavon</b> reads step 5 — how the cycle breaks.","Read the right side out loud: pain explains, it doesn't excuse."]],
+ ["Aavon.JJ",40,["Read three rows out loud, including the new last one about bottling it up.","“Bottling it up feels calm, but the pressure builds until it explodes.”","Stress: we're not shaming anyone for feeling angry.","Bridge: “Let's test this with real situations.” Hand off to Bryan."]],
+ ["Bryan Stark runs it · Aavon.JJ polls the class",85,["Do all 3 scenarios, about 25 seconds each.","Bryan reads the scenario. <b>Aavon</b> asks 2–3 classmates for a number.","Click the number most people chose — say there's no wrong answer.","<b>Bryan</b> reads the red path, <b>Aavon</b> the control path. Read the takeaway together."]],
+ ["Aavon.JJ: Pause, Breathe, Talk · Bryan Stark: Write, Move, Know",50,["Click each tool; read the title and the example.","On BREATHE: “Let's try it together” — 3 slow breaths with the circle (about 20 seconds).","Say the motto together: Pause. Breathe. Talk. Write. Move. Know."]],
+ ["Bryan Stark, then Aavon.JJ",20,["<b>Bryan:</b> read the big line slowly — let it sit.","<b>Aavon:</b> read the paragraph, ask the closing question, take one answer.","Then: “Thank you for watching.” Mention the school counselor is there to help. Questions?"]]
 ];
+var t0=Date.now();
+function mmss(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+(s%60<10?"0":"")+s%60}
+function renderTime(){
+  var by=0;for(var i=0;i<=cur;i++)by+=NOTES[i][1];
+  var now=(Date.now()-t0)/1000;
+  $("ntime").innerHTML="Aim <b>"+mmss(NOTES[cur][1])+"</b> · finish by <b>"+mmss(by)+"</b> · clock <b"+(now>by?' class="late"':"")+">"+mmss(now)+"</b>";
+}
+setInterval(function(){if(notes.classList.contains("open"))renderTime()},1000);
 var notes=$("notes"), notesBtn=$("notesBtn");
 function renderNotes(){
   $("nlead").textContent="Lead: "+NOTES[cur][0];
-  $("nlist").innerHTML=NOTES[cur][1].map(function(x){return "<li>"+x+"</li>"}).join("");
+  renderTime();
+  $("nlist").innerHTML=NOTES[cur][2].map(function(x){return "<li>"+x+"</li>"}).join("");
 }
 function toggleNotes(){
   var open=!notes.classList.contains("open");
@@ -64,7 +74,7 @@ function go(n){
   if(changed){var w=$("wipe");w.classList.remove("go");void w.offsetWidth;w.classList.add("go");}
 }
 $("back").addEventListener("click",function(){go(cur-1)});
-$("next").addEventListener("click",function(){go(cur===slides.length-1?0:cur+1)});
+$("next").addEventListener("click",function(){if(cur===slides.length-1){t0=Date.now();go(0)}else go(cur+1)});
 document.addEventListener("keydown",function(e){
   if(e.altKey||e.ctrlKey||e.metaKey) return;
   var onBtn=e.target&&e.target.tagName==="BUTTON";
