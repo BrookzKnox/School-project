@@ -1,4 +1,4 @@
-# ANGER. — Understanding the Fire
+# ANGER.
 
 Interactive 9-section presentation by Aavon.JJ and Bryan Stark (Foundations of Leadership).
 Everything is in `index.html`: no internet, libraries, or audio needed.
